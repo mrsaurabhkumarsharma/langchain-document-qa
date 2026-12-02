@@ -1,16 +1,17 @@
 # LangChain Document Q&A
 
-A document question-answering pipeline built with **LangChain**. Users ask questions in plain language and get answers drawn from a set of business documents.
+A document question-answering pipeline built with **LangChain**. Users ask questions in plain language and get answers drawn from a set of business documents, with the sources listed.
 
-> The source code is not public. This repository documents how the pipeline works. A live walkthrough is available on request.
+The code here is a **clean demo version** with two fictional sample documents (`refund_policy.txt`, `onboarding_guide.txt`). It runs in two modes: full LangChain + OpenAI mode when `OPENAI_API_KEY` is set, and an offline TF-IDF mode so the whole pipeline can be tried and inspected without any API key.
 
 ## Features
 
-- **Document loaders** read PDF, Word and text files
-- **Text splitters** break documents into overlapping chunks
-- **Embeddings and a vector store** make the chunks searchable by meaning
+- **Document loading** reads text files (swap in PDF/Word loaders for production)
+- **Text splitting** breaks documents into overlapping chunks
+- **Embeddings and a FAISS vector store** make the chunks searchable by meaning
 - A **retrieval chain** passes the best-matching chunks to the LLM with the question
-- Answers stay grounded in the documents, with the sources listed
+- Answers stay grounded in the documents, with the **sources listed**
+- Offline mode demonstrates the same load -> split -> retrieve flow with TF-IDF
 
 ## How it works
 
@@ -24,13 +25,22 @@ Question  ------------------------------------------------>  Retriever
                                                      Answer + sources
 ```
 
+## Run it
+
+```bash
+pip install -r requirements.txt
+
+# offline mode, no API key needed:
+python qa_pipeline.py "What is the refund window for damaged items?" --offline
+
+# full mode:
+export OPENAI_API_KEY=your-key
+python qa_pipeline.py "How long is the probation period?"
+```
+
 ## Tech stack
 
-Python, LangChain, LLMs (OpenAI and Gemini APIs), embeddings, vector store, prompt templates
-
-## My role
-
-I designed and built the pipeline: loaders, chunking, retrieval and the answer prompt.
+Python, LangChain, FAISS, OpenAI API (embeddings + chat), TF-IDF fallback for offline runs. Production version also supports PDF/Word loaders and Gemini.
 
 ## Related
 
